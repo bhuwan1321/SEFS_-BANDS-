@@ -1,7 +1,7 @@
 """
 SEFS – Semantic File System Server
 ====================================
-Set ROOT_DIR below, then run:  python server.py
+Run:  python server.py [folder]   (or set SEFS_ROOT)
 Open: http://localhost:5000
 """
 
@@ -17,8 +17,8 @@ from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
 # ── CONFIG ────────────────────────────────────────────────────────────────────
-ROOT_DIR = "C:\\Bhanu\\vibecoding\\SEFS_Root"          # ← CHANGE THIS to your directory
-PORT     = 5000
+ROOT_DIR = str(Path(sys.argv[1] if len(sys.argv) > 1 else os.environ.get("SEFS_ROOT", "SEFS_Root")).expanduser().resolve())
+PORT     = int(os.environ.get("SEFS_PORT", 5000))
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Create demo dir if it doesn't exist

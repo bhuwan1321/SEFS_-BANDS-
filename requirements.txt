@@ -1,0 +1,10 @@
+flask
+watchdog
+numpy
+pandas
+scikit-learn
+sentence-transformers
+PyMuPDF
+python-docx
+# optional desktop tree view (visual_ui.py)
+PySide6

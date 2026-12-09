@@ -4,7 +4,7 @@ SEFS – main.py
 Orchestrator: runs file watcher, content processor, semantic clustering,
 and the live UI server all together.
 
-Usage:  python main.py
+Usage:  python main.py [folder_to_organize]
 UI:     http://localhost:5000
 """
 
@@ -24,7 +24,11 @@ from semantic_intelligence import reorganize_files
 import ui_server   # imported so it registers Flask routes and exposes broadcast()
 
 # ─────────────────────────────────────────────────────────────────────────────
-ROOT_DIR = Path(r"C:\Bhanu\vibecoding\SEFS_Root")   # ← your directory
+# Folder to organize. Priority: command-line argument > SEFS_ROOT env var > ./SEFS_Root
+_arg = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("SEFS_ROOT", "SEFS_Root")
+ROOT_DIR = Path(_arg).expanduser().resolve()
+ROOT_DIR.mkdir(parents=True, exist_ok=True)
+PORT = int(os.environ.get("SEFS_PORT", 5000))
 # ─────────────────────────────────────────────────────────────────────────────
 
 event_queue    = Queue()
@@ -83,10 +87,10 @@ def main():
     threading.Thread(target=event_processor,                         daemon=True).start()
     threading.Thread(target=start_watcher, args=(ROOT_DIR, event_queue), daemon=True).start()
 
-    print("[SEFS] Watcher active – open http://localhost:5000")
+    print(f"[SEFS] Watcher active – open http://localhost:{PORT}")
 
     # 3. Flask UI server (blocking – must be last)
-    ui_server.run(ROOT_DIR, port=5000)
+    ui_server.run(ROOT_DIR, port=PORT)
 
 
 if __name__ == "__main__":
